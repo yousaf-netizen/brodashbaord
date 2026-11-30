@@ -31,5 +31,5 @@ if(action==='publish'){if(!/^[a-f0-9]{20}$/.test(b.id||'')||typeof b.title!=='st
 if(action==='list'){const rows=await db(e,'fyhcg_comics?select=id,title,issue,page_count,cover_url,created_at&order=created_at.desc');return json(res,200,{comics:rows||[]})}
 if(action==='delete'){if(!/^[a-f0-9]{20}$/.test(b.id||''))return json(res,400,{error:'Invalid comic.'});const rows=await db(e,'fyhcg_comics?select=page_count&id=eq.'+b.id);if(rows[0]){const prefixes=Array.from({length:rows[0].page_count},(_,i)=>b.id+'/'+String(i+1).padStart(3,'0')+'.webp');await fetch(`${e.url}/storage/v1/object/${BUCKET}`,{method:'DELETE',headers:{apikey:e.key,Authorization:'Bearer '+e.key,'Content-Type':'application/json'},body:JSON.stringify({prefixes})});}await db(e,'fyhcg_comics?id=eq.'+b.id,{method:'DELETE',headers:{Prefer:'return=minimal'}});return json(res,200,{ok:true})}
 return json(res,400,{error:'Unknown action.'});
-}catch(err){return json(res,500,{error:'The request could not be completed. '+(process.env.NODE_ENV==='development'?err.message:'Please try again.')})}};
+}catch(err){console.error('[FYHCG admin]',action,err?.message||err);return json(res,500,{error:'The request could not be completed. '+String(err?.message||'Unknown server error').slice(0,220)})}};
 module.exports.config={api:{bodyParser:{sizeLimit:'4mb'}}};
